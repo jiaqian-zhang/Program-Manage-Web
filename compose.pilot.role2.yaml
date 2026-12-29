@@ -1,0 +1,88 @@
+name: ${PILOT_STACK_NAME:-gsai-pilot-demo}
+# Only `api` carries the build section; the workers and migrate reuse the image it produces,
+# so `compose build` no longer races to tag the same image several times.
+x-app: &app
+  image: gsai-pilot-api:20260923-role2
+  pull_policy: never
+  env_file: ${PILOT_ENV_FILE:-.env.pilot}
+  environment:
+    NODE_ENV: production
+    FILE_ROOT: /data/files
+    CLAMAV_HOST: clamav
+    DATABASE_URL: postgresql://pilot:${PILOT_DB_PASSWORD:?Set PILOT_DB_PASSWORD}@database:5432/pilot
+  restart: unless-stopped
+  volumes:
+    - files:/data/files
+  depends_on:
+    database:
+      condition: service_healthy
+  security_opt:
+    - no-new-privileges:true
+services:
+  database:
+    image: postgres:18.6-bookworm@sha256:3842a70e942cfe442f35ac7dab76afdeb6f75920ddf78c9cf1724ff565ebe4ef
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      PILOT_DB_PASSWORD: ${PILOT_DB_PASSWORD:?Set PILOT_DB_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql
+      - ./docker/pilot-init.sh:/docker-entrypoint-initdb.d/10-pilot.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  migrate:
+    <<: *app
+    command: [node, server/cli.ts, migrate]
+    restart: "no"
+    profiles: [maintenance]
+  api:
+    <<: *app
+    image: gsai-pilot-api:20260923-role2
+    build:
+      context: .
+      dockerfile: Dockerfile.pilot
+      target: api
+    pull_policy: build
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3001/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  identity-worker:
+    <<: *app
+    command: [node, server/worker.ts, identity]
+    # Needs FEISHU_* in the env file; start with `--profile feishu` once configured.
+    profiles: [feishu]
+  file-worker:
+    <<: *app
+    command: [node, server/worker.ts, files]
+  clamav:
+    image: clamav/clamav:1.4.6@sha256:f156095071757e3838caa50265d65e36cdf7f934a27aacf851ea6d2fadbe8200
+    volumes:
+      - virus-definitions:/var/lib/clamav
+    restart: unless-stopped
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.pilot
+      target: web
+    image: gsai-pilot-web:20260923-role1
+    ports:
+      - "${PILOT_BIND_ADDRESS:-127.0.0.1}:${PILOT_HTTPS_PORT:-8443}:8443"
+      - "${PILOT_BIND_ADDRESS:-127.0.0.1}:${PILOT_HTTP_PORT:-8080}:80"
+    volumes:
+      - ${TLS_CERT_DIR:?Set TLS_CERT_DIR}:/etc/nginx/tls:ro
+      - ${ACME_WEBROOT:-./work/acme}:/var/www/certbot:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  database:
+  files:
+  virus-definitions:

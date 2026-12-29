@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1000" viewBox="0 0 1200 1000" fill="none">
+  <defs>
+    <linearGradient id="wash" x1="600" y1="340" x2="600" y2="1000" gradientUnits="userSpaceOnUse"><stop stop-color="#78988e" stop-opacity=".26"/><stop offset="1" stop-color="#e5efea" stop-opacity=".05"/></linearGradient>
+    <linearGradient id="ink" x1="450" y1="620" x2="450" y2="1000" gradientUnits="userSpaceOnUse"><stop stop-color="#34574e" stop-opacity=".32"/><stop offset="1" stop-color="#809c92" stop-opacity=".02"/></linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <circle cx="847" cy="247" r="42" fill="#a45a50" opacity=".18"/>
+  <g filter="url(#soft)">
+    <path d="M-90 720 Q50 650 155 539 Q205 514 260 550 Q347 461 411 423 Q457 482 509 535 Q577 470 627 361 Q650 326 673 363 Q714 422 749 428 Q816 401 863 474 Q924 539 1009 501 Q1100 493 1270 651 L1270 1000 H-90Z" fill="url(#wash)"/>
+    <path d="M-100 859 Q-6 756 80 710 Q119 647 171 606 Q191 590 216 621 Q266 720 308 705 Q383 610 438 583 Q462 565 489 604 Q563 727 620 744 Q701 690 742 722 Q802 789 881 777 Q995 689 1061 735 Q1119 747 1270 852 V1020 H-100Z" fill="url(#ink)"/>
+    <path d="M-100 970 Q100 795 180 806 Q258 798 336 907 Q407 840 470 870 Q574 931 682 898 Q881 812 1014 924 L1270 1000 H-100Z" fill="#547c6c" opacity=".12"/>
+  </g>
+  <path d="M751 564q12-9 24 0m8 4q10-8 20-1" stroke="#446356" stroke-width="2" stroke-linecap="round" opacity=".32"/>
+</svg>

@@ -1,0 +1,30 @@
+FROM node:24.18.0-bookworm-slim@sha256:6f7b03f7c2c8e2e784dcf9295400527b9b1270fd37b7e9a7285cf83b6951452d AS base
+ENV PNPM_MAX_WORKERS=1
+RUN npm install --global pnpm@11.19.0
+WORKDIR /app
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+
+FROM base AS builder
+RUN pnpm install --frozen-lockfile
+COPY . .
+RUN pnpm run build:pilot
+
+FROM base AS dependencies
+RUN pnpm install --prod --frozen-lockfile
+
+FROM node:24.18.0-bookworm-slim@sha256:6f7b03f7c2c8e2e784dcf9295400527b9b1270fd37b7e9a7285cf83b6951452d AS api
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=dependencies /app/node_modules ./node_modules
+COPY package.json ./
+COPY server ./server
+COPY shared ./shared
+COPY lib ./lib
+RUN mkdir -p /data/files && chown -R node:node /data /app
+USER node
+EXPOSE 3001
+CMD ["node","server/index.ts"]
+
+FROM nginx:1.30.0-alpine@sha256:0272e4604ed93c1792f03695a033a6e8546840f86e0de20a884bb17d2c924883 AS web
+COPY --from=builder /app/dist-pilot /usr/share/nginx/html
+COPY docker/pilot.nginx.conf /etc/nginx/conf.d/default.conf

@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  # 暂停自动 CI；需要时可在 GitHub Actions 页面手动运行。
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type check
+        run: pnpm run typecheck
+
+      - name: Lint
+        run: pnpm run lint
+
+      - name: Unit and domain integration tests
+        run: pnpm run test
+
+      - name: Build
+        run: pnpm run build
+
+      - name: PostgreSQL integration tests
+        run: pnpm run test:integration
+
+      - name: Build multi-user pilot
+        run: pnpm run build:pilot
+
+      - name: Install browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Browser workflow tests
+        run: pnpm run test:e2e
+
+      - name: Multi-user browser workflows
+        run: pnpm run test:e2e:pilot
+
+      - name: Dependency audit
+        run: pnpm run audit:dependencies
+
+      - name: Build pilot images (no deployment)
+        run: |
+          docker build -f Dockerfile.pilot --target api -t gsai-pilot-api:ci .
+          docker build -f Dockerfile.pilot --target web -t gsai-pilot-web:ci .
+
+      - name: Upload browser test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-test-results
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14

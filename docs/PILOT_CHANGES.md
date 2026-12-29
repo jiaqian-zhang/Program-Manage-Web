@@ -1,0 +1,85 @@
+# 多人试用文件变更清单
+
+比较基线：../implementation-baseline-20260919-084912/manifest.json。排除依赖、构建、测试证据、临时数据库与本机工具。自身清单计入新增数但不做自引用哈希。生成命令：`pnpm run manifest:changes`（2026-09-20）。
+
+修改 15 个；新增 62 个；删除 0 个。未执行 Git 提交（交接目录无 .git）。SHA256 记录见 test-results/pilot-change-manifest.json。
+
+| 状态 | 文件 |
+|---|---|
+| 修改 | .dockerignore |
+| 修改 | .github/workflows/ci.yml |
+| 修改 | .gitignore |
+| 修改 | .oxlintrc.json |
+| 新增 | Dockerfile.pilot |
+| 修改 | README.md |
+| 修改 | app/page.tsx |
+| 新增 | components/pilot/EntityEditor.tsx |
+| 新增 | components/pilot/PilotApp.tsx |
+| 新增 | components/pilot/PilotPanels.tsx |
+| 新增 | components/pilot/TimelinePanel.tsx |
+| 新增 | components/pilot/WorkPanels.tsx |
+| 新增 | compose.pilot.yaml |
+| 新增 | docker/pilot-init.sh |
+| 新增 | docker/pilot.nginx.conf |
+| 修改 | docs/IMPROVEMENT_PLAN.md |
+| 修改 | docs/OPEN_QUESTIONS.md |
+| 新增 | docs/PILOT_API.md |
+| 新增 | docs/PILOT_ARCHITECTURE.md |
+| 新增 | docs/PILOT_CHANGES.md |
+| 新增 | docs/PILOT_DECISIONS.md |
+| 新增 | docs/PILOT_DEPENDENCIES.md |
+| 新增 | docs/PILOT_PRD_CHECKLIST.md |
+| 新增 | docs/PILOT_RUNBOOK.md |
+| 新增 | docs/PILOT_VALIDATION.md |
+| 新增 | docs/pilot.env.example |
+| 新增 | lib/pilot-api.ts |
+| 新增 | lib/pilot-value.ts |
+| 修改 | main.tsx |
+| 修改 | package.json |
+| 修改 | playwright.config.ts |
+| 新增 | playwright.pilot.config.ts |
+| 修改 | pnpm-lock.yaml |
+| 修改 | pnpm-workspace.yaml |
+| 新增 | scripts/extract-demo.ts |
+| 新增 | scripts/pilot-backup.sh |
+| 新增 | scripts/pilot-changes.ts |
+| 新增 | scripts/pilot-load.ts |
+| 新增 | scripts/pilot-restore.ts |
+| 新增 | scripts/pilot-smoke.ts |
+| 新增 | scripts/pilot-test-server.ts |
+| 新增 | server/admin.ts |
+| 新增 | server/app.ts |
+| 新增 | server/auth.ts |
+| 新增 | server/cli.ts |
+| 新增 | server/config.ts |
+| 新增 | server/db.ts |
+| 新增 | server/demo-seed.json |
+| 新增 | server/files.ts |
+| 新增 | server/finance.ts |
+| 新增 | server/identity-events.ts |
+| 新增 | server/index.ts |
+| 新增 | server/migrations/001.sql |
+| 新增 | server/migrations/002.sql |
+| 新增 | server/migrations/003.sql |
+| 新增 | server/migrations/004.sql |
+| 新增 | server/migrations/005.sql |
+| 新增 | server/portfolio.ts |
+| 新增 | server/records.ts |
+| 新增 | server/reports.ts |
+| 新增 | server/schema.ts |
+| 新增 | server/scope.ts |
+| 新增 | server/seed.ts |
+| 新增 | server/worker.ts |
+| 新增 | shared/pilot.ts |
+| 新增 | tests/pilot-browser/coverage.spec.ts |
+| 新增 | tests/pilot-browser/features.spec.ts |
+| 新增 | tests/pilot-browser/workflows.spec.ts |
+| 新增 | tests/pilot/api.test.ts |
+| 新增 | tests/pilot/batch2.test.ts |
+| 新增 | tests/pilot/batch3.test.ts |
+| 新增 | tests/pilot/harness.ts |
+| 新增 | tests/pilot/reports.test.ts |
+| 新增 | tests/pilot/seed.test.ts |
+| 修改 | tsconfig.json |
+| 新增 | tsconfig.tsbuildinfo |
+| 修改 | vite.config.ts |
